@@ -10,15 +10,20 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --dark:       #1A1B28;
-      --gold:       #F5A623;
-      --gold-dim:   #D9911A;
-      --gold-light: #FFF8EC;
+      /* The light half of the same three colours the portfolios use:
+         night becomes the text, paper becomes the page, and the signal
+         stays on the primary action only. On a light ground the signal
+         deepens for text and borders — #FF6A1F reads 2.39:1 on paper
+         and fails; #B23705 reads 5.10:1 and passes. */
+      --dark:       #0C1119;   /* night — sidebar and text            */
+      --gold:       #FF6A1F;   /* signal — button fills only          */
+      --gold-dim:   #B23705;   /* signal deepened — text and borders  */
+      --gold-light: #FFF1E8;   /* signal at a whisper, for chips      */
       --white:      #FFFFFF;
-      --bg:         #F2F2F7;
-      --text:       #1A1B28;
-      --muted:      #6B7280;
-      --border:     #E4E4EB;
+      --bg:         #E7EBF0;   /* paper — the page                    */
+      --text:       #0C1119;
+      --muted:      #4A5361;   /* 6.49:1 on paper                     */
+      --border:     #D4DAE3;
       --sidebar:    258px;
     }
     body {
@@ -37,7 +42,7 @@
     .brand { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 2.25rem; }
     .brand-avatar {
       width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold), #e08a00);
+      background: var(--gold);   /* flat signal — a gradient here needed a fourth hue to stay legible */
       display: flex; align-items: center; justify-content: center;
       font-family: 'DM Serif Display', serif;
       font-size: 0.95rem; color: var(--dark); font-weight: 700; flex-shrink: 0;
@@ -63,8 +68,8 @@
       background: none; border: none; cursor: pointer;
       text-align: left; transition: all 0.13s; margin-bottom: 0.1rem;
     }
-    .nav-item:hover  { background: rgba(245,166,35,0.1);  color: var(--gold); }
-    .nav-item.active { background: rgba(245,166,35,0.18); color: var(--gold); font-weight: 600; }
+    .nav-item:hover  { background: rgba(255,106,31,0.1);  color: var(--gold); }
+    .nav-item.active { background: rgba(255,106,31,0.18); color: var(--gold); font-weight: 600; }
     .nav-icon { font-size: 0.9rem; flex-shrink: 0; }
     .sidebar-footer {
       margin-top: auto; text-align: center;
@@ -82,14 +87,14 @@
 
     /* ── HERO ── */
     .hero {
-      background: linear-gradient(130deg, var(--dark) 0%, #2A2B55 100%);
+      background: linear-gradient(130deg, var(--dark) 0%, #1C2738 100%);  /* night, stepped up — not a fourth hue */
       border-radius: 18px; padding: 2.4rem 2.5rem;
       margin-bottom: 2rem; position: relative; overflow: hidden;
     }
     .hero::after {
       content: ''; position: absolute; right: -40px; top: -40px;
       width: 220px; height: 220px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(245,166,35,0.18) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(255,106,31,0.18) 0%, transparent 70%);
       pointer-events: none;
     }
     .hero-eyebrow {
@@ -107,7 +112,7 @@
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
       color: rgba(255,255,255,0.6); font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 99px;
     }
-    .hero-chip.gold { background: rgba(245,166,35,0.15); border-color: rgba(245,166,35,0.35); color: var(--gold); }
+    .hero-chip.gold { background: rgba(255,106,31,0.15); border-color: rgba(255,106,31,0.35); color: var(--gold); }
 
     /* ── SECTION HEADING ── */
     .section-heading { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.1rem; }
@@ -221,7 +226,7 @@
     .link-row-info { flex: 1; min-width: 0; }
     .link-row-label  { font-weight: 600; font-size: 0.93rem; color: var(--text); }
     .link-row-status { font-size: 0.75rem; margin-top: 0.18rem; }
-    .status-linked   { color: #16A34A; font-weight: 500; }
+    .status-linked   { color: #15803D; font-weight: 500; }
     .status-linked::before { content: '✓  '; }
     .status-missing  { color: var(--muted); }
     .link-row-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
@@ -264,7 +269,7 @@
       white-space: nowrap; transition: all 0.14s;
     }
     .btn-primary { background: var(--gold); color: var(--dark); }
-    .btn-primary:hover { background: var(--gold-dim); box-shadow: 0 2px 10px rgba(245,166,35,0.4); }
+    .btn-primary:hover { background: var(--gold-dim); color: var(--bg); box-shadow: 0 2px 10px rgba(255,106,31,0.35); }
     .btn-ghost   { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
     .btn-ghost:hover { background: var(--border); color: var(--text); }
     .btn-disabled {
@@ -338,9 +343,9 @@ const ASSIGNMENTS = [
     id:        "debate",
     name:      "Debates",
     icon:      "👔",
-    color:     "#7C3AED",
+    color:     "#6D28D9",
     colorBg:   "#F5F0FF",
-    competency: { label: "Critical Thinking",      color: "#7C3AED", bg: "#F5F0FF" },
+    competency: { label: "Critical Thinking",      color: "#6D28D9", bg: "#F5F0FF" },
     coversheet: "https://docs.google.com/document/d/1TiVKgLyd_QJ-EKOipUYgUDIrrjYlYSolB9ezrYYWWlg/edit?usp=drivesdk",
     rubric:     "https://drive.google.com/file/d/1UU-VIji6GeNv5bXtm3vWLnUxZSM5NqEs/view?usp=drivesdk",
     artifact:   "https://drive.google.com/file/d/1itrpVpv9156t6EAprfidzeMlZcxhMwlA/view?usp=drivesdk",
@@ -352,7 +357,7 @@ const ASSIGNMENTS = [
     icon:      "📺",
     color:     "#1D4ED8",
     colorBg:   "#EFF4FF",
-    competency: { label: "Media & Communications", color: "#0284C7", bg: "#F0F9FF" },
+    competency: { label: "Media & Communications", color: "#0369A1", bg: "#F0F9FF" },
     coversheet: "https://docs.google.com/document/d/13N_GT71PJH7E4l-E64kWXP_4PSJ_49NOTmgQTNeaRMg/edit?usp=drivesdk",
     rubric:     "https://drive.google.com/file/d/1VbSNoFQxWlKhPOM9yeWjrQMBPQEKLVuX/view?usp=drivesdk",
     artifact:   "https://youtu.be/37WBf9vvkzs?is=ZDy8sFjQJfEQJB8B",
@@ -365,7 +370,7 @@ const ASSIGNMENTS = [
     icon:      "⚖️",
     color:     "#C2410C",
     colorBg:   "#FFF4EE",
-    competency: { label: "Social Awareness",        color: "#16A34A", bg: "#F0FDF4" },
+    competency: { label: "Social Awareness",        color: "#15803D", bg: "#F0FDF4" },
     coversheet: "https://drive.google.com/file/d/1Ux-Gh_PPXS_EDdluApDgrNobWPJoBN9o/view?usp=drivesdk",
     rubric:     "https://drive.google.com/file/d/19EI-dlDOTflsa3DO75TttPli6zXhf3Uo/view?usp=drivesdk",
     artifact:   "https://docs.google.com/document/d/1d7XyY7mUEvHe7xQ8WBemCKqBUDqu2kyR9z3knWuLMB4/view?usp=drivesdk",
@@ -377,7 +382,7 @@ const ASSIGNMENTS = [
     icon:      "🏛️",
     color:     "#0F766E",
     colorBg:   "#EDFAF8",
-    competency: { label: "Critical Thinking",       color: "#7C3AED", bg: "#F5F0FF" },
+    competency: { label: "Critical Thinking",       color: "#6D28D9", bg: "#F5F0FF" },
     coversheet: "https://drive.google.com/file/d/1gS-Dg9ZCgxubMre-y_5_wmRd28jUuQSJ/view?usp=drivesdk",
     rubric:     "https://drive.google.com/file/d/1_FDX743ypfUrHJXheg1IZh9oYvvYyG_m/view?usp=drivesdk",
     artifact:   "https://docs.google.com/document/d/10BpkGvlQjkZJSdqIa8J9ubeLzbS8HcHrNyU-GomXgqU/view?usp=drivesdk",
