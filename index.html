@@ -6,6 +6,8 @@
   <title>Elijah Lange-MacKinnon | CAP Portfolio</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
   <style>
+    @view-transition { navigation: auto; }   /* cross-fade in from the homepage */
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --dark:       #1A1B28;
@@ -225,8 +227,29 @@
     .link-row-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
 
     /* ── EMBEDDED RUBRIC ── */
-    .doc-embed { border-top: 1px solid var(--border); background: var(--bg); display: none; }
-    .doc-embed iframe { width: 100%; height: 520px; display: block; border: none; }
+    .doc-embed { border-top: 1px solid var(--border); background: var(--bg); display: none; position: relative; }
+    .doc-embed iframe { width: 100%; height: 520px; display: block; border: none; opacity: 0; transition: opacity .32s ease; }
+    .doc-embed.is-ready iframe { opacity: 1; }
+    /* Stands in the iframe's exact footprint while it loads, so expanding
+       never opens onto a blank white panel and the row never jumps. */
+    .embed-skeleton {
+      position: absolute; inset: 0; height: 520px;
+      padding: 2.2rem 2rem; display: flex; flex-direction: column; gap: 0.9rem;
+      background: var(--bg);
+    }
+    .embed-skeleton span {
+      display: block; height: 0.85rem; border-radius: 4px;
+      background: linear-gradient(90deg, rgba(15,23,42,.055) 0%, rgba(15,23,42,.10) 50%, rgba(15,23,42,.055) 100%);
+      background-size: 220% 100%;
+      animation: embedPulse 1.5s ease-in-out infinite;
+    }
+    .embed-skeleton span:nth-child(1) { width: 42%; height: 1.25rem; margin-bottom: .4rem; }
+    .embed-skeleton span:nth-child(2) { width: 100%; }
+    .embed-skeleton span:nth-child(3) { width: 94%; }
+    .embed-skeleton span:nth-child(4) { width: 97%; }
+    .embed-skeleton span:nth-child(5) { width: 61%; }
+    .doc-embed.is-ready .embed-skeleton { display: none; }
+    @keyframes embedPulse { 0%,100% { background-position: 120% 0; } 50% { background-position: -20% 0; } }
 
     /* ── YOUTUBE EMBED ── */
     .youtube-embed { border-top: 1px solid var(--border); position: relative; aspect-ratio: 16 / 9; }
@@ -404,11 +427,53 @@ function toggleEmbed(id, btn) {
   btn.textContent  = showing ? 'Expand Rubric ▾' : 'Collapse ▴';
 }
 
-function render(html) {
+function render(html, fade = true) {
   const app = document.getElementById('app');
   app.innerHTML = html;
   app.style.animation = 'none';
-  requestAnimationFrame(() => { app.style.animation = 'fadeUp 0.22s ease both'; });
+  if (fade) requestAnimationFrame(() => { app.style.animation = 'fadeUp 0.22s ease both'; });
+  wireEmbeds();
+}
+
+/* ── the panel grows out of the card you clicked, and settles back into
+      it on the way home, so the two views stay connected ───────────── */
+const STILL = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cameFrom = null;
+
+function boxOf(el) { return el ? el.getBoundingClientRect() : null; }
+
+function flipFrom(el, from) {
+  if (!el || !from || STILL || !from.width) return;
+  const to = el.getBoundingClientRect();
+  if (!to.width) return;
+  el.style.animation = 'none';              /* don't fight the entry keyframes */
+  el.style.transformOrigin = 'top left';
+  el.style.transition = 'none';
+  el.style.transform =
+    `translate(${from.left - to.left}px, ${from.top - to.top}px) ` +
+    `scale(${from.width / to.width}, ${from.height / to.height})`;
+  el.style.opacity = '0.45';
+  void el.offsetWidth;                      /* flush before releasing */
+  el.style.transition =
+    'transform 420ms cubic-bezier(.16,1,.3,1), opacity 240ms ease';
+  el.style.transform = '';
+  el.style.opacity = '';
+  el.addEventListener('transitionend', function clear() {
+    el.style.transition = ''; el.style.transformOrigin = ''; el.style.animation = '';
+  }, { once: true });
+}
+
+/* ── a rubric embed shows its own shape while the iframe loads, so
+      expanding never opens onto a blank white panel ─────────────────── */
+function wireEmbeds() {
+  document.querySelectorAll('.doc-embed').forEach(box => {
+    const frame = box.querySelector('iframe');
+    if (!frame || box.dataset.wired) return;
+    box.dataset.wired = '1';
+    const ready = () => box.classList.add('is-ready');
+    frame.addEventListener('load', ready, { once: true });
+    setTimeout(ready, 8000);                /* never strand the skeleton */
+  });
 }
 
 function statusBadge(url) {
@@ -427,7 +492,11 @@ function linkBlock(icon, label, url, type, blockId, index) {
   if (type === 'rubric' && url) {
     const preview = toPreviewUrl(url);
     toggleBtn = `<button class="btn btn-ghost" onclick="toggleEmbed('${blockId}', this)">Expand Rubric ▾</button>`;
-    embedHtml = `<div class="doc-embed" id="${blockId}"><iframe src="${preview}" allowfullscreen></iframe></div>`;
+    embedHtml = `<div class="doc-embed" id="${blockId}">` +
+                `<div class="embed-skeleton" aria-hidden="true">` +
+                  `<span></span><span></span><span></span><span></span><span></span>` +
+                `</div>` +
+                `<iframe src="${preview}" title="Rubric" allowfullscreen></iframe></div>`;
   }
 
   if (type === 'youtube') {
@@ -462,6 +531,9 @@ function linkBlock(icon, label, url, type, blockId, index) {
 /* ── HOME ── */
 function goHome() {
   document.getElementById('nav-home').classList.add('active');
+  const from = boxOf(document.querySelector('.detail-header'));
+  const back = cameFrom;
+  cameFrom = null;
   render(`
     <div class="hero">
       <div class="hero-eyebrow">CAP Portfolio</div>
@@ -486,9 +558,9 @@ function goHome() {
         const c      = a.competency;
         const chipBorder = c.color + '55';
         return `
-          <div class="assignment-card-home"
+          <div class="assignment-card-home" data-id="${a.id}"
                style="--c-accent:${a.color}; --c-bg:${a.colorBg}; animation-delay:${i * 0.08}s"
-               onclick="goDetail('${a.id}')">
+               onclick="goDetail('${a.id}', this)">
             <div class="cc-icon-wrap">${a.icon}</div>
             <div class="cc-name">${a.name}</div>
             <div class="cc-meta">${filled} of ${total} links added</div>
@@ -502,13 +574,18 @@ function goHome() {
           </div>`;
       }).join('')}
     </div>
-  `);
+  `, !(from && back));
+  if (from && back) {
+    flipFrom(document.querySelector(`.assignment-card-home[data-id="${back}"]`), from);
+  }
 }
 
 /* ── DETAIL ── */
-function goDetail(id) {
+function goDetail(id, cardEl) {
   const a = ASSIGNMENTS.find(x => x.id === id);
   if (!a) return;
+  const from = boxOf(cardEl);
+  cameFrom = from ? id : null;
   const c = a.competency;
   const chipBorder = c.color + '55';
   const chipGlow   = c.color + '44';
@@ -549,7 +626,8 @@ function goDetail(id) {
     <div class="link-list" style="--c-accent:${a.color}; --c-bg:${a.colorBg}">
       ${blocks.join('')}
     </div>
-  `);
+  `, !from);
+  flipFrom(document.querySelector('.detail-header'), from);
 }
 
 goHome();
